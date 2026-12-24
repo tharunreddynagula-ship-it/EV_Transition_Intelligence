@@ -182,6 +182,7 @@ page = st.sidebar.radio(
         "ML Predictions",
         "Energy & Infrastructure",
         "Country Intelligence",
+        "The EV Transition Story",
     ],
 )
 
@@ -1536,7 +1537,264 @@ elif page == "Country Intelligence":
 
 
 # =========================================================
-# 11. FOOTER
+# 11. THE EV TRANSITION STORY
+# =========================================================
+
+elif page == "The EV Transition Story":
+
+    import base64
+    import streamlit.components.v1 as components
+
+    st.title("The EV Transition Story")
+    st.caption(
+        "A cinematic journey through the changing relationship between people, "
+        "transport, cities and energy."
+    )
+
+    story_assets = ROOT / "story_assets"
+    scene_files = [
+        story_assets / "era_early.png",
+        story_assets / "era_fossil.png",
+        story_assets / "era_transition.png",
+        story_assets / "era_future.png",
+    ]
+
+    if not all(path.exists() for path in scene_files):
+        st.error(
+            "The story image assets are missing. Keep the story_assets folder "
+            "next to app.py when copying the updated dashboard."
+        )
+    else:
+        scene_images = []
+        for path in scene_files:
+            encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+            scene_images.append(f"data:image/png;base64,{encoded}")
+
+        scenes = [
+            {
+                "period": "1900–1940",
+                "title": "The age of the automobile",
+                "subtitle": "A new machine begins to change everyday life.",
+                "story": (
+                    "At the start of the twentieth century, the automobile was still "
+                    "a new presence on city streets. Steam, electric and petrol vehicles "
+                    "competed for attention, while horse-drawn transport remained part "
+                    "of daily life. The future of the car was not yet decided."
+                ),
+                "tag": "THE BEGINNING",
+            },
+            {
+                "period": "1941–2000",
+                "title": "The world built around oil",
+                "subtitle": "Mass production puts the combustion engine at the centre of mobility.",
+                "story": (
+                    "Over the following decades, petrol and diesel vehicles became "
+                    "central to private travel, freight and the growth of road networks. "
+                    "The system brought speed and convenience, but also tied transport "
+                    "closely to oil demand, urban pollution and greenhouse-gas emissions."
+                ),
+                "tag": "THE FOSSIL-FUEL ERA",
+            },
+            {
+                "period": "2001–2025",
+                "title": "The electric transition",
+                "subtitle": "Batteries, charging networks and new choices reshape the road.",
+                "story": (
+                    "Electric mobility has moved from a niche option into a growing part "
+                    "of the global vehicle market. Adoption is uneven across countries. "
+                    "Affordability, charging access, policy, battery supply chains and "
+                    "the electricity mix all influence how quickly the transition develops."
+                ),
+                "tag": "THE TRANSITION",
+            },
+            {
+                "period": "2026–2050",
+                "title": "The road ahead is still being written",
+                "subtitle": "A possible future — shaped by choices, not guaranteed by technology.",
+                "story": (
+                    "Imagine quieter streets, electric public transport, cleaner power "
+                    "and cities designed around people as well as vehicles. This is one "
+                    "possible direction, not a forecast. Its success depends on policy, "
+                    "investment, reliable grids, responsible materials, recycling and "
+                    "accessible transport choices."
+                ),
+                "tag": "A POSSIBLE FUTURE",
+            },
+        ]
+
+        scenes_json = __import__("json").dumps(scenes)
+        images_json = __import__("json").dumps(scene_images)
+
+        story_html = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="utf-8">
+        <style>
+          * {{ box-sizing: border-box; }}
+          body {{ margin: 0; background: transparent; font-family: Arial, sans-serif; color: white; }}
+          .cinema {{ position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 470px;
+            max-height: 720px; overflow: hidden; border-radius: 18px; background: #101820;
+            box-shadow: 0 18px 55px rgba(0,0,0,.35); }}
+          .scene-image {{ position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; opacity: 0; transform: scale(1.035);
+            transition: opacity 1.3s ease, transform 9s linear; }}
+          .scene-image.active {{ opacity: 1; transform: scale(1); }}
+          .shade {{ position: absolute; inset: 0;
+            background: linear-gradient(90deg, rgba(0,0,0,.76) 0%, rgba(0,0,0,.48) 48%, rgba(0,0,0,.08) 100%),
+                       linear-gradient(0deg, rgba(0,0,0,.46), transparent 55%); }}
+          .copy {{ position: absolute; left: 6%; top: 13%; width: min(660px, 82%); z-index: 2; }}
+          .tag {{ font-size: 12px; letter-spacing: 4px; font-weight: 700; color: #d7e8e8; }}
+          .period {{ margin-top: 20px; font-size: 15px; letter-spacing: 2px; color: #e6e6e6; }}
+          h1 {{ font-size: clamp(32px, 5vw, 66px); line-height: 1.02; margin: 14px 0 12px;
+            font-weight: 800; text-shadow: 0 3px 18px rgba(0,0,0,.35); }}
+          .subtitle {{ font-size: clamp(16px, 2vw, 22px); line-height: 1.35; color: #f0f0f0; }}
+          .story {{ margin-top: 22px; max-width: 610px; font-size: clamp(14px, 1.45vw, 17px);
+            line-height: 1.65; color: #f4f4f4; }}
+          .controls {{ position: absolute; left: 6%; right: 6%; bottom: 7%; z-index: 3;
+            display: flex; align-items: center; gap: 18px; }}
+          button {{ border: 0; border-radius: 999px; padding: 14px 28px; color: #111827;
+            background: #ffffff; font-weight: 700; font-size: 15px; cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,.2); }}
+          button:hover {{ background: #dce9e8; }}
+          .progress-wrap {{ flex: 1; height: 3px; background: rgba(255,255,255,.42); }}
+          .progress {{ height: 3px; width: 0%; background: white; }}
+          .counter {{ font-size: 12px; letter-spacing: 2px; min-width: 52px; text-align: right; }}
+          .bottom-note {{ position: absolute; right: 6%; top: 7%; z-index: 2;
+            font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,.8); }}
+          @media(max-width: 650px) {{
+            .cinema {{ min-height: 540px; aspect-ratio: auto; }}
+            .copy {{ top: 9%; width: 88%; }}
+            .story {{ margin-top: 14px; }}
+            .controls {{ bottom: 5%; }}
+          }}
+        </style>
+        </head>
+        <body>
+          <div class="cinema">
+            <img class="scene-image active" id="image0" src={scene_images[0]!r}>
+            <img class="scene-image" id="image1" src={scene_images[1]!r}>
+            <img class="scene-image" id="image2" src={scene_images[2]!r}>
+            <img class="scene-image" id="image3" src={scene_images[3]!r}>
+            <div class="shade"></div>
+            <div class="bottom-note">EV TRANSITION INTELLIGENCE · A VISUAL STORY</div>
+            <div class="copy">
+              <div class="tag" id="tag">THE BEGINNING</div>
+              <div class="period" id="period">1900–1940</div>
+              <h1 id="title">The age of the automobile</h1>
+              <div class="subtitle" id="subtitle">A new machine begins to change everyday life.</div>
+              <div class="story" id="story"></div>
+            </div>
+            <div class="controls">
+              <button id="play">▶ Play story</button>
+              <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+              <div class="counter" id="counter">01 / 04</div>
+            </div>
+          </div>
+          <script>
+            const scenes = {scenes_json};
+            const images = {images_json};
+            const duration = 8500;
+            let index = 0, timer = null, started = false, startTime = 0, raf = null;
+            const el = id => document.getElementById(id);
+            function render(i) {{
+              index = i;
+              for (let n=0; n<4; n++) el("image"+n).classList.toggle("active", n===i);
+              const s = scenes[i];
+              el("tag").textContent = s.tag;
+              el("period").textContent = s.period;
+              el("title").textContent = s.title;
+              el("subtitle").textContent = s.subtitle;
+              el("story").textContent = s.story;
+              el("counter").textContent = String(i+1).padStart(2,"0")+" / 04";
+              el("progress").style.width = "0%";
+            }}
+            function stop() {{
+              clearInterval(timer); cancelAnimationFrame(raf); timer=null; started=false;
+              el("play").textContent = "↻ Replay story";
+            }}
+            function tick() {{
+              if (!started) return;
+              const elapsed = Date.now()-startTime;
+              el("progress").style.width = Math.min(100, elapsed/duration*100)+"%";
+              if (elapsed >= duration) {{
+                if (index < 3) {{
+                  render(index+1);
+                  startTime=Date.now();
+                  raf=requestAnimationFrame(tick);
+                }} else {{
+                  el("progress").style.width = "100%";
+                  stop();
+                }}
+              }} else {{ raf=requestAnimationFrame(tick); }}
+            }}
+            function play() {{
+              if (started) return;
+              if (index===3 && el("play").textContent.includes("Replay")) render(0);
+              started=true; el("play").textContent="● Story playing";
+              startTime=Date.now(); tick();
+            }}
+            el("play").addEventListener("click", play);
+            render(0);
+            el("story").textContent=scenes[0].story;
+          </script>
+        </body>
+        </html>
+        """
+        components.html(story_html, height=610, scrolling=False)
+
+    st.subheader("What the project data shows")
+    latest_year = int(df["year"].max())
+    observed = df[df["year"] == latest_year]
+    if not observed.empty:
+        avg_share = observed["ev_sales_share"].mean()
+        median_share = observed["ev_sales_share"].median()
+        countries_with_data = observed["country"].nunique()
+        metric1, metric2, metric3 = st.columns(3)
+        metric1.metric("Average country EV sales share", f"{avg_share:.2f}%")
+        metric2.metric("Median country EV sales share", f"{median_share:.2f}%")
+        metric3.metric("Countries with observations", f"{countries_with_data}")
+        st.caption(
+            f"Observed IEA project data for {latest_year}. The average is across "
+            "available country observations and is not sales-weighted."
+        )
+
+    st.info(
+        "The first three scenes provide historical context and the latest project "
+        "data. The final scene is an illustrative 2026–2050 scenario, not a model forecast."
+    )
+    
+st.subheader("Beyond the vehicle")
+
+impact_cols = st.columns(3)
+
+impact_cols[0].markdown(
+    "**Energy**\n\n"
+    "The climate benefit of EVs depends on the electricity mix "
+    "used for charging."
+)
+
+impact_cols[1].markdown(
+    "**Infrastructure**\n\n"
+    "Charging access, grid capacity and reliable public "
+    "transport shape the transition."
+)
+
+impact_cols[2].markdown(
+    "**Materials and lifecycle**\n\n"
+    "Battery production, mineral sourcing, manufacturing and "
+    "recycling also affect environmental impacts."
+)
+
+show_source(
+    "IEA Global EV Data Explorer for observed project data. Historical scenes "
+    "are contextual summaries; the future scene is illustrative, not a forecast."
+)
+
+
+
+# =========================================================
+# 12. FOOTER
 # =========================================================
 
 st.sidebar.divider()
