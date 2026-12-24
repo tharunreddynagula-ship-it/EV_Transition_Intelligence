@@ -1024,6 +1024,7 @@ elif page == "ML Predictions":
 
 
 
+
 # =========================================================
 # 9. ENERGY AND INFRASTRUCTURE
 # =========================================================
@@ -1035,7 +1036,8 @@ elif page == "Energy & Infrastructure":
     st.markdown(
         """
         Explore EV charging infrastructure, electricity demand,
-        battery deployment and estimated oil displacement.
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
         """
     )
 
@@ -1052,7 +1054,9 @@ elif page == "Energy & Infrastructure":
 
     else:
 
-        indicators = sorted(energy["indicator"].dropna().unique())
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
 
         selected_indicator = st.selectbox(
             "Select indicator",
@@ -1067,96 +1071,155 @@ elif page == "Energy & Infrastructure":
             indicator_data["region"].dropna().unique()
         )
 
-        default_region = (
-            "World" if "World" in regions else regions[0]
-        )
+        if not regions:
 
-        selected_region = st.selectbox(
-            "Select country or region",
-            regions,
-            index=regions.index(default_region),
-        )
-
-        region_data = indicator_data[
-            indicator_data["region"] == selected_region
-        ].copy()
-
-        st.subheader(
-            f"{selected_indicator} — {selected_region}"
-        )
-
-        if selected_indicator == "EV charging points":
-
-            st.caption(
-                "Charging points are separated by publicly available "
-                "fast, slow and ultra-fast charging categories."
-            )
-
-            fig_energy = px.line(
-                region_data,
-                x="year",
-                y="value",
-                color="powertrain",
-                markers=True,
-                title="Public EV Charging Points Over Time",
-                labels={
-                    "year": "Year",
-                    "value": "Number of Charging Points",
-                    "powertrain": "Charging Category",
-                },
+            st.warning(
+                "No regional data are available for this indicator."
             )
 
         else:
 
-            fig_energy = px.line(
-                region_data,
-                x="year",
-                y="value",
-                color="mode",
-                markers=True,
-                title=f"{selected_indicator} by Vehicle Mode",
-                labels={
-                    "year": "Year",
-                    "value": "Value",
-                    "mode": "Vehicle Mode",
-                },
+            default_region = (
+                "World" if "World" in regions else regions[0]
             )
 
-        fig_energy.update_layout(
-            template="plotly_white",
-            hovermode="x unified",
-        )
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
 
-        st.plotly_chart(
-            fig_energy,
-            use_container_width=True,
-        )
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
 
-        st.divider()
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
 
-        st.subheader("Indicator Data")
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
 
-        st.dataframe(
-            region_data.sort_values(
-                ["year", "mode", "powertrain"]
-            ),
-            use_container_width=True,
-            hide_index=True,
-        )
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
 
-        units = region_data["unit"].dropna().unique()
+            if selected_indicator == "EV charging points":
 
-        if len(units) > 0:
-            st.caption("Unit: " + ", ".join(map(str, units)))
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
 
-        st.info(
-            "Oil displacement estimates the fuel displaced by EV use. "
-            "It is not a direct measure of national oil imports, "
-            "oil dependence or overall energy security."
-        )
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
 
-        show_source("IEA Global EV Data Explorer.")
+                y_axis_label = "Number of Charging Points"
 
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
 
 
 # =========================================================
@@ -1218,7 +1281,9 @@ elif page == "Country Intelligence":
         format_number(latest_country_data["population"]),
     )
 
-    st.caption(f"Latest available country data year: {country_year}")
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
 
     st.divider()
 
@@ -1314,15 +1379,21 @@ elif page == "Country Intelligence":
     # ENERGY AND INFRASTRUCTURE INDICATORS
     # -----------------------------------------------------
 
-    st.subheader("Available Energy and Infrastructure Indicators")
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
 
     if energy.empty:
 
-        st.warning("Energy indicator data is unavailable.")
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
 
     else:
 
-        energy_country = country_name_for_energy(selected_country)
+        energy_country = country_name_for_energy(
+            selected_country
+        )
 
         country_energy = energy[
             energy["region"] == energy_country
@@ -1340,7 +1411,7 @@ elif page == "Country Intelligence":
                     Germany-level values for these energy indicators.
 
                     Select **Europe** on the Energy & Infrastructure
-                    page to explore the regional data.
+                    page to explore the available regional data.
                     """
                 )
 
@@ -1355,8 +1426,9 @@ elif page == "Country Intelligence":
         else:
 
             st.caption(
-                "Energy indicators are available for selected IEA regions "
-                "and aggregates, rather than every individual country."
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
             )
 
             available_indicators = sorted(
@@ -1374,13 +1446,14 @@ elif page == "Country Intelligence":
                 == selected_country_indicator
             ].copy()
 
-            # Set the correct chart units
             unit_labels = {
-                "EV charging points": "Number of charging points",
+                "EV charging points": "Number of Charging Points",
                 "Electricity demand": "Electricity demand (GWh)",
                 "Battery deployment": "Battery deployment (GWh)",
                 "Oil displacement Mlge":
                     "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
             }
 
             y_axis_label = unit_labels.get(
@@ -1388,16 +1461,18 @@ elif page == "Country Intelligence":
                 "Value",
             )
 
-            # Select the appropriate breakdown
-            if selected_country_indicator == "EV charging points":
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
 
-                color_column = "powertrain"
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
 
-            else:
-
-                color_column = "mode"
-
-            # Create chart
             fig_country_energy = px.line(
                 country_indicator_data,
                 x="year",
@@ -1411,17 +1486,20 @@ elif page == "Country Intelligence":
                 labels={
                     "year": "Year",
                     "value": y_axis_label,
-                    color_column: (
-                        "Charging Category"
-                        if color_column == "powertrain"
-                        else "Vehicle Mode"
-                    ),
+                    color_column: legend_title,
                 },
             )
 
             fig_country_energy.update_layout(
                 template="plotly_white",
                 hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
             )
 
             st.plotly_chart(
@@ -1430,7 +1508,10 @@ elif page == "Country Intelligence":
             )
 
             st.dataframe(
-                country_indicator_data.sort_values("year"),
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
                 use_container_width=True,
                 hide_index=True,
             )
@@ -1449,7 +1530,4680 @@ elif page == "Country Intelligence":
         hide_index=True,
     )
 
-    show_source("IEA Global EV Data Explorer and World Bank.")
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
+
+# =========================================================
+# 9. ENERGY AND INFRASTRUCTURE
+# =========================================================
+
+elif page == "Energy & Infrastructure":
+
+    st.title("Energy & Infrastructure")
+
+    st.markdown(
+        """
+        Explore EV charging infrastructure, electricity demand,
+        battery deployment and estimated oil displacement across
+        selected IEA regions and aggregates.
+        """
+    )
+
+    st.caption(
+        "Coverage is limited to nine IEA regions and aggregates: "
+        "China, Europe, India, Japan, Korea, Latin America, "
+        "Southeast Asia, USA and World. Data are not available "
+        "for all countries in the modelling dataset."
+    )
+
+    if energy.empty:
+
+        st.warning("The energy indicators dataset is unavailable.")
+
+    else:
+
+        indicators = sorted(
+            energy["indicator"].dropna().unique()
+        )
+
+        selected_indicator = st.selectbox(
+            "Select indicator",
+            indicators,
+        )
+
+        indicator_data = energy[
+            energy["indicator"] == selected_indicator
+        ].copy()
+
+        regions = sorted(
+            indicator_data["region"].dropna().unique()
+        )
+
+        if not regions:
+
+            st.warning(
+                "No regional data are available for this indicator."
+            )
+
+        else:
+
+            default_region = (
+                "World" if "World" in regions else regions[0]
+            )
+
+            selected_region = st.selectbox(
+                "Select IEA region or aggregate",
+                regions,
+                index=regions.index(default_region),
+            )
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country. Germany is represented within the Europe "
+                "aggregate where regional data are available."
+            )
+
+            region_data = indicator_data[
+                indicator_data["region"] == selected_region
+            ].copy()
+
+            st.subheader(
+                f"{selected_indicator} — {selected_region}"
+            )
+
+            # -------------------------------------------------
+            # CHARGING POINTS
+            # -------------------------------------------------
+
+            if selected_indicator == "EV charging points":
+
+                st.caption(
+                    "Charging-point data availability varies by "
+                    "country, category and year. Missing observations "
+                    "are not treated as zero. Categories are displayed "
+                    "separately to avoid misleading comparisons."
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="powertrain",
+                    markers=True,
+                    title="Public EV Charging Points Over Time",
+                    labels={
+                        "year": "Year",
+                        "value": "Number of Charging Points",
+                        "powertrain": "Charging Category",
+                    },
+                )
+
+                y_axis_label = "Number of Charging Points"
+
+            # -------------------------------------------------
+            # OTHER ENERGY INDICATORS
+            # -------------------------------------------------
+
+            else:
+
+                unit_labels = {
+                    "Battery deployment": "Battery deployment (GWh)",
+                    "Electricity demand": "Electricity demand (GWh)",
+                    "Oil displacement Mlge":
+                        "Million litres of gasoline equivalent (Mlge)",
+                    "Oil displacement, Mbd":
+                        "Million barrels per day (Mbd)",
+                }
+
+                y_axis_label = unit_labels.get(
+                    selected_indicator,
+                    str(region_data["unit"].iloc[0])
+                    if not region_data.empty
+                    else "Value",
+                )
+
+                fig_energy = px.line(
+                    region_data,
+                    x="year",
+                    y="value",
+                    color="mode",
+                    markers=True,
+                    title=f"{selected_indicator} by Vehicle Mode",
+                    labels={
+                        "year": "Year",
+                        "value": y_axis_label,
+                        "mode": "Vehicle Mode",
+                    },
+                )
+
+            fig_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_energy,
+                use_container_width=True,
+            )
+
+            st.divider()
+
+            st.subheader("Indicator Data")
+
+            st.dataframe(
+                region_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            units = region_data["unit"].dropna().unique()
+
+            if len(units) > 0:
+
+                st.caption(
+                    "Source unit: " + ", ".join(map(str, units))
+                )
+
+            if selected_indicator in [
+                "Oil displacement Mlge",
+                "Oil displacement, Mbd",
+            ]:
+
+                st.info(
+                    "Oil displacement estimates the fuel displaced "
+                    "through EV use. It is not a direct measure of "
+                    "national oil imports, oil dependence or overall "
+                    "energy security."
+                )
+
+            show_source("IEA Global EV Data Explorer.")
+
+
+# =========================================================
+# 10. COUNTRY INTELLIGENCE
+# =========================================================
+
+elif page == "Country Intelligence":
+
+    st.title("Country Intelligence")
+
+    st.markdown(
+        """
+        Explore the EV transition profile of an individual country,
+        including adoption, economic indicators and available
+        infrastructure information.
+        """
+    )
+
+    countries = sorted(df["country"].unique())
+
+    selected_country = st.selectbox(
+        "Select country",
+        countries,
+        index=(
+            countries.index("Germany")
+            if "Germany" in countries
+            else 0
+        ),
+    )
+
+    country_data = df[
+        df["country"] == selected_country
+    ].sort_values("year").copy()
+
+    latest_country_data = country_data.iloc[-1]
+
+    country_year = int(latest_country_data["year"])
+
+    st.subheader(f"{selected_country} — Country Profile")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Latest EV Sales Share",
+        format_percentage(latest_country_data["ev_sales_share"]),
+    )
+
+    col2.metric(
+        "GDP Per Capita",
+        (
+            f"${latest_country_data['gdp_per_capita']:,.0f}"
+            if pd.notna(latest_country_data["gdp_per_capita"])
+            else "Unavailable"
+        ),
+    )
+
+    col3.metric(
+        "Population",
+        format_number(latest_country_data["population"]),
+    )
+
+    st.caption(
+        f"Latest available country data year: {country_year}"
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
+    st.subheader("Historical EV Adoption")
+
+    fig_country = px.line(
+        country_data,
+        x="year",
+        y="ev_sales_share",
+        markers=True,
+        title=f"EV Sales Share in {selected_country}",
+        labels={
+            "year": "Year",
+            "ev_sales_share": "EV Sales Share (%)",
+        },
+    )
+
+    fig_country.update_layout(
+        template="plotly_white",
+        hovermode="x unified",
+    )
+
+    st.plotly_chart(
+        fig_country,
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
+    st.subheader("Economic Development")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig_gdp = px.line(
+            country_data,
+            x="year",
+            y="gdp_per_capita",
+            markers=True,
+            title="GDP Per Capita Over Time",
+            labels={
+                "year": "Year",
+                "gdp_per_capita": "GDP Per Capita (US$)",
+            },
+        )
+
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_gdp,
+            use_container_width=True,
+        )
+
+    with col2:
+
+        fig_population = px.line(
+            country_data,
+            x="year",
+            y="population",
+            markers=True,
+            title="Population Over Time",
+            labels={
+                "year": "Year",
+                "population": "Population",
+            },
+        )
+
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(
+            fig_population,
+            use_container_width=True,
+        )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
+
+    st.subheader(
+        "Available Energy and Infrastructure Indicators"
+    )
+
+    if energy.empty:
+
+        st.warning(
+            "Energy indicator data is unavailable."
+        )
+
+    else:
+
+        energy_country = country_name_for_energy(
+            selected_country
+        )
+
+        country_energy = energy[
+            energy["region"] == energy_country
+        ].copy()
+
+        if country_energy.empty:
+
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the available regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
+
+        else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA "
+                "regions and aggregates, rather than every individual "
+                "country."
+            )
+
+            available_indicators = sorted(
+                country_energy["indicator"].unique()
+            )
+
+            selected_country_indicator = st.selectbox(
+                "Select energy indicator",
+                available_indicators,
+                key="country_energy_indicator",
+            )
+
+            country_indicator_data = country_energy[
+                country_energy["indicator"]
+                == selected_country_indicator
+            ].copy()
+
+            unit_labels = {
+                "EV charging points": "Number of Charging Points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+                "Oil displacement, Mbd":
+                    "Million barrels per day (Mbd)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            color_column = (
+                "powertrain"
+                if selected_country_indicator == "EV charging points"
+                else "mode"
+            )
+
+            legend_title = (
+                "Charging Category"
+                if color_column == "powertrain"
+                else "Vehicle Mode"
+            )
+
+            fig_country_energy = px.line(
+                country_indicator_data,
+                x="year",
+                y="value",
+                color=color_column,
+                markers=True,
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
+                labels={
+                    "year": "Year",
+                    "value": y_axis_label,
+                    color_column: legend_title,
+                },
+            )
+
+            fig_country_energy.update_layout(
+                template="plotly_white",
+                hovermode="x unified",
+                xaxis_title="Year",
+                yaxis_title=y_axis_label,
+            )
+
+            fig_country_energy.update_xaxes(
+                tickmode="linear",
+                dtick=1,
+            )
+
+            st.plotly_chart(
+                fig_country_energy,
+                use_container_width=True,
+            )
+
+            st.dataframe(
+                country_indicator_data.sort_values(
+                    ["year", "mode", "powertrain"],
+                    na_position="last",
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
+    st.subheader("Country Historical Data")
+
+    st.dataframe(
+        country_data,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    show_source(
+        "IEA Global EV Data Explorer and World Bank."
+    )
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
 
 
 # =========================================================
