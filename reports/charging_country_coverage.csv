@@ -1,0 +1,62 @@
+country,has_charging_data,charging_years
+Australia,True,9
+Austria,True,7
+Belgium,True,13
+Brazil,True,8
+Bulgaria,False,0
+Cambodia,False,0
+Canada,True,14
+Chile,True,15
+China,True,12
+Colombia,True,5
+Costa Rica,True,5
+Croatia,False,0
+Cyprus,False,0
+Czech Republic,False,0
+Denmark,True,14
+Estonia,False,0
+Finland,True,13
+France,True,14
+Germany,True,14
+Greece,True,12
+Hungary,False,0
+Iceland,True,11
+India,True,9
+Indonesia,True,5
+Ireland,False,0
+Israel,True,5
+Italy,True,14
+Japan,True,16
+Jordan,True,5
+Korea,True,15
+Lao PDR,False,0
+Latvia,False,0
+Lithuania,False,0
+Luxembourg,False,0
+Malaysia,True,8
+Mexico,True,11
+Nepal,False,0
+Netherlands,True,16
+New Zealand,True,9
+Norway,True,16
+Philippines,True,3
+Poland,True,12
+Portugal,True,15
+Romania,False,0
+Russia,True,5
+Seychelles,False,0
+Singapore,True,2
+Slovakia,False,0
+Slovenia,False,0
+South Africa,True,9
+Spain,True,14
+Sweden,True,13
+Switzerland,True,14
+Thailand,True,9
+Turkiye,True,6
+USA,True,16
+United Arab Emirates,True,5
+United Kingdom,True,15
+Uruguay,True,5
+Uzbekistan,False,0
+Viet Nam,True,4

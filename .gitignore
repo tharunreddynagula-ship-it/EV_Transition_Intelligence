@@ -1,0 +1,12 @@
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.streamlit/secrets.toml
+.vscode/
+.DS_Store
+Thumbs.db
+EV_Transition_Intelligence

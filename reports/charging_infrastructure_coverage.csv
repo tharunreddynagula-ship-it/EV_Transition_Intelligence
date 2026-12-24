@@ -1,0 +1,4 @@
+category,observations,countries,first_year,last_year,missing_values
+Publicly available fast,403,41,2010,2025,39
+Publicly available slow,436,43,2010,2025,6
+Publicly available ultra-fast,227,33,2014,2025,215

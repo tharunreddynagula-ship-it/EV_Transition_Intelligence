@@ -1,0 +1,62 @@
+
+SPRINT 3 - MODELLING AND EVALUATION
+EV Transition Intelligence
+
+1. TARGET
+EV sales share for new passenger cars, measured in percent.
+
+2. DATA
+Historical IEA data covering 2010-2025.
+The modelling dataset contains country-year observations.
+
+3. FEATURES
+- Previous year's EV sales share
+- GDP per capita (log transformed)
+- Population (log transformed)
+- Year
+- Country
+
+4. DATA SPLIT
+Training: 2010-2020
+Validation: 2021-2022
+Testing: 2023-2025
+
+5. MODELS
+- Persistence Baseline
+- Linear Regression
+- Ridge Regression
+- Random Forest
+
+6. EVALUATION
+Mean Absolute Error (MAE)
+Root Mean Squared Error (RMSE)
+
+Errors are measured in EV sales-share percentage points.
+
+7. BEST TEST RESULT
+Model: Persistence Baseline
+Observations: 180
+MAE: 4.5479
+RMSE: 6.7246
+
+8. INTERPRETATION
+The lowest test MAE identifies the best-performing model
+among the evaluated approaches on the held-out test data.
+
+9. LIMITATIONS
+- Historical coverage differs between countries.
+- Charging infrastructure coverage is incomplete.
+- One country has a missing GDP observation.
+- Country categories unseen during training may not have
+  learned country-specific effects.
+- Country-level error summaries use only a small number
+  of test-year observations.
+- The evaluation uses actual previous-year EV share for
+  one-year-ahead predictions. It is not a recursive
+  multi-year forecasting experiment.
+- Predictive associations do not establish causation.
+
+10. REPRODUCIBILITY
+Existing processed datasets, prediction files, model
+comparison results and evaluation scripts are retained
+in the project DATA and reports directories.

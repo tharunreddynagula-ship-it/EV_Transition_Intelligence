@@ -1,0 +1,12 @@
+check,result
+Total observations,762
+Unique countries,61
+First year,2010
+Last year,2025
+Duplicate country-year records,0
+Missing EV sales share,0
+Missing GDP per capita,1
+Missing population,0
+Unmatched GDP countries,0
+Unmatched population countries,0
+Countries with charging data,43

@@ -1,0 +1,589 @@
+country,year,ev_sales_share,model,prediction
+Australia,2021,2.7,Linear Regression,2.240163148809352
+Australia,2022,5.1,Linear Regression,4.673484530170026
+Austria,2021,20.0,Linear Regression,13.959721391168868
+Austria,2022,22.0,Linear Regression,27.608584652715006
+Belgium,2021,18.0,Linear Regression,16.12406468530543
+Belgium,2022,26.0,Linear Regression,25.290334461723923
+Brazil,2021,0.92,Linear Regression,1.175096101690673
+Brazil,2022,1.2,Linear Regression,2.4612430801791225
+Bulgaria,2022,4.0,Linear Regression,4.327896560457323
+Cambodia,2022,0.45,Linear Regression,0.28028982077651343
+Canada,2021,6.4,Linear Regression,6.582676951587253
+Canada,2022,9.5,Linear Regression,9.610464648675938
+Chile,2021,0.29,Linear Regression,1.2700571099455369
+Chile,2022,0.6,Linear Regression,1.5604199570500692
+China,2021,16.0,Linear Regression,8.904943253211751
+China,2022,29.0,Linear Regression,22.350399003504208
+Colombia,2021,1.4,Linear Regression,1.8783754702184188
+Colombia,2022,2.2,Linear Regression,2.921269102329326
+Costa Rica,2021,3.6,Linear Regression,4.195023370879372
+Costa Rica,2022,7.6,Linear Regression,5.865344963629151
+Croatia,2021,3.8,Linear Regression,4.186213629978893
+Croatia,2022,5.0,Linear Regression,6.893928576512055
+Cyprus,2021,1.7,Linear Regression,3.240319871073239
+Cyprus,2022,5.4,Linear Regression,3.8199173277960616
+Czech Republic,2021,3.1,Linear Regression,4.47507043381277
+Czech Republic,2022,3.9,Linear Regression,5.430007116191374
+Denmark,2021,35.0,Linear Regression,23.06006621005256
+Denmark,2022,38.0,Linear Regression,47.62212751566556
+Estonia,2021,3.2,Linear Regression,3.3679935930539164
+Estonia,2022,5.4,Linear Regression,5.352804945002256
+Finland,2021,31.0,Linear Regression,25.729615840125646
+Finland,2022,38.0,Linear Regression,42.5923380090852
+France,2021,17.0,Linear Regression,16.13575829756085
+France,2022,20.0,Linear Regression,24.000529019024402
+Germany,2021,26.0,Linear Regression,20.371552993630473
+Germany,2022,31.0,Linear Regression,35.971252231929796
+Greece,2021,6.9,Linear Regression,4.820851620997871
+Greece,2022,7.9,Linear Regression,10.485129860551996
+Hungary,2021,7.0,Linear Regression,7.49284906807416
+Hungary,2022,8.6,Linear Regression,10.657499482224553
+Iceland,2021,70.0,Linear Regression,71.35658619251377
+Iceland,2022,69.0,Linear Regression,94.64373905838787
+India,2021,0.41,Linear Regression,1.3783054174015092
+India,2022,1.4,Linear Regression,1.9601425331630076
+Indonesia,2021,0.12,Linear Regression,0.6053957561615502
+Indonesia,2022,1.4,Linear Regression,0.8981908095360069
+Ireland,2021,16.0,Linear Regression,11.191581804759066
+Ireland,2022,22.0,Linear Regression,22.39231880304536
+Israel,2021,6.9,Linear Regression,4.4988013345480535
+Israel,2022,12.0,Linear Regression,10.206507169978792
+Italy,2021,9.1,Linear Regression,7.0893723637824655
+Italy,2022,8.5,Linear Regression,13.587174688887304
+Japan,2021,1.2,Linear Regression,2.1488940735660114
+Japan,2022,2.8,Linear Regression,2.8397433430861136
+Jordan,2021,7.6,Linear Regression,3.120315736045816
+Jordan,2022,7.2,Linear Regression,9.98331722830723
+Korea,2021,6.3,Linear Regression,4.546238710583956
+Korea,2022,9.6,Linear Regression,9.605356700699152
+Latvia,2021,3.9,Linear Regression,4.620404765098187
+Latvia,2022,8.1,Linear Regression,6.521536903873408
+Lithuania,2021,5.0,Linear Regression,2.5737541888735667
+Lithuania,2022,7.9,Linear Regression,7.802917703576366
+Luxembourg,2021,20.0,Linear Regression,20.889440594577437
+Luxembourg,2022,24.0,Linear Regression,32.53732779571471
+Malaysia,2021,0.28,Linear Regression,0.8890737507755786
+Malaysia,2022,0.49,Linear Regression,1.3015579605003553
+Mexico,2021,0.78,Linear Regression,1.6531126735175576
+Mexico,2022,0.96,Linear Regression,2.289637731381567
+Nepal,2022,29.0,Linear Regression,10.708203265515644
+Netherlands,2021,29.0,Linear Regression,34.32266436305772
+Netherlands,2022,35.0,Linear Regression,39.63659244064367
+New Zealand,2021,9.4,Linear Regression,9.6906945651134
+New Zealand,2022,24.0,Linear Regression,13.500514586644972
+Norway,2021,86.0,Linear Regression,98.62363219229594
+Norway,2022,89.0,Linear Regression,113.03497649345984
+Philippines,2021,0.17,Linear Regression,0.7272041678492027
+Philippines,2022,0.15,Linear Regression,0.8996328789378183
+Poland,2021,3.6,Linear Regression,4.099240837362104
+Poland,2022,5.9,Linear Regression,6.529218426041423
+Portugal,2021,20.0,Linear Regression,18.93434941157639
+Portugal,2022,22.0,Linear Regression,28.114887796272495
+Romania,2021,5.2,Linear Regression,5.396919223362228
+Romania,2022,9.0,Linear Regression,8.354985443730856
+Russia,2021,0.13,Linear Regression,1.1145694058639732
+Russia,2022,0.13,Linear Regression,1.538236305450715
+Seychelles,2021,4.2,Linear Regression,4.931615123293027
+Seychelles,2022,1.7,Linear Regression,5.736981485077908
+Singapore,2021,7.0,Linear Regression,9.26904948350822
+Singapore,2022,12.0,Linear Regression,15.361180634552131
+Slovakia,2021,3.0,Linear Regression,4.127501668314103
+Slovakia,2022,3.7,Linear Regression,5.236604771874781
+Slovenia,2021,3.8,Linear Regression,5.139452163717654
+Slovenia,2022,6.2,Linear Regression,6.237640443295292
+South Africa,2021,0.088,Linear Regression,0.8763521271249737
+South Africa,2022,0.17,Linear Regression,1.012000702115983
+Spain,2021,7.3,Linear Regression,7.352281447460542
+Spain,2022,8.9,Linear Regression,11.135404982176093
+Sweden,2021,43.0,Linear Regression,44.477864631252665
+Sweden,2022,54.0,Linear Regression,58.72863361454032
+Switzerland,2021,23.0,Linear Regression,20.025524756673473
+Switzerland,2022,26.0,Linear Regression,31.778213128467748
+Thailand,2021,1.2,Linear Regression,2.7313041680857957
+Thailand,2022,2.3,Linear Regression,3.0709862415860814
+Turkiye,2021,0.63,Linear Regression,1.07747698196693
+Turkiye,2022,1.3,Linear Regression,1.8646356302616616
+USA,2021,4.7,Linear Regression,4.190005280659336
+USA,2022,7.7,Linear Regression,7.531916199449856
+United Arab Emirates,2021,2.5,Linear Regression,1.2947630967476929
+United Arab Emirates,2022,5.8,Linear Regression,4.080005828837604
+United Kingdom,2021,18.0,Linear Regression,16.10852102511818
+United Kingdom,2022,22.0,Linear Regression,25.272866586806703
+Uruguay,2021,1.7,Linear Regression,0.9371459227503574
+Uruguay,2022,3.0,Linear Regression,3.0428317657509254
+Viet Nam,2022,2.6,Linear Regression,-5.362107357538849
+Australia,2023,11.0,Linear Regression,7.8938835955097275
+Australia,2024,12.0,Linear Regression,15.61703573598709
+Australia,2025,15.0,Linear Regression,17.078156485990206
+Austria,2023,27.0,Linear Regression,30.41647721464251
+Austria,2024,24.0,Linear Regression,37.0588013725747
+Austria,2025,31.0,Linear Regression,33.473231536660236
+Belgium,2023,41.0,Linear Regression,35.80730642506959
+Belgium,2024,43.0,Linear Regression,55.271352816832575
+Belgium,2025,44.0,Linear Regression,58.0847257818303
+Brazil,2023,3.0,Linear Regression,3.104242385321716
+Brazil,2024,6.4,Linear Regression,5.620938042097477
+Brazil,2025,9.0,Linear Regression,10.220235118268315
+Bulgaria,2023,5.8,Linear Regression,6.952675282971614
+Bulgaria,2024,5.0,Linear Regression,9.55746004625649
+Bulgaria,2025,6.0,Linear Regression,8.853623196248897
+Cambodia,2023,0.67,Linear Regression,0.9917997856005583
+Cambodia,2024,2.9,Linear Regression,1.508016102378831
+Cambodia,2025,5.0,Linear Regression,4.611654980273561
+Canada,2023,13.0,Linear Regression,13.699122538174175
+Canada,2024,17.0,Linear Regression,18.315222634330976
+Canada,2025,11.0,Linear Regression,23.64861587767162
+Chile,2023,0.75,Linear Regression,2.2318760225285503
+Chile,2024,2.1,Linear Regression,2.615008208972646
+Chile,2025,4.0,Linear Regression,4.605739475539252
+China,2023,38.0,Linear Regression,39.25813303988953
+China,2024,48.0,Linear Regression,51.05201199108645
+China,2025,53.0,Linear Regression,64.1407878348933
+Colombia,2023,3.6,Linear Regression,4.1659761996759945
+Colombia,2024,7.6,Linear Regression,6.231887342082943
+Colombia,2025,10.0,Linear Regression,11.602510934053694
+Costa Rica,2023,10.0,Linear Regression,11.33887570919135
+Costa Rica,2024,15.0,Linear Regression,14.688652904906977
+Costa Rica,2025,17.0,Linear Regression,21.35107098061205
+Croatia,2023,4.6,Linear Regression,8.773643096729506
+Croatia,2024,4.9,Linear Regression,8.531987920186273
+Croatia,2025,5.4,Linear Regression,9.210449388894995
+Cyprus,2023,8.8,Linear Regression,8.820542739869984
+Cyprus,2024,12.0,Linear Regression,13.409761665946208
+Cyprus,2025,15.0,Linear Regression,17.759510713417626
+Czech Republic,2023,5.4,Linear Regression,6.695737750931767
+Czech Republic,2024,6.8,Linear Regression,8.834024292417118
+Czech Republic,2025,10.0,Linear Regression,10.939227026843469
+Denmark,2023,46.0,Linear Regression,51.67373919035941
+Denmark,2024,56.0,Linear Regression,62.1740301602952
+Denmark,2025,71.0,Linear Regression,75.2635290993438
+Estonia,2023,8.8,Linear Regression,8.389326574119588
+Estonia,2024,10.0,Linear Regression,12.996219195607514
+Estonia,2025,17.0,Linear Regression,14.834356916571645
+Finland,2023,54.0,Linear Regression,51.812317454815506
+Finland,2024,50.0,Linear Regression,72.54832265421351
+Finland,2025,57.0,Linear Regression,67.66049618054409
+France,2023,25.0,Linear Regression,28.12150751705568
+France,2024,24.0,Linear Regression,34.77307467116916
+France,2025,26.0,Linear Regression,33.74594480623806
+Germany,2023,24.0,Linear Regression,42.65971863474888
+Germany,2024,20.0,Linear Regression,33.90943723885121
+Germany,2025,30.0,Linear Regression,29.05201192971005
+Greece,2023,13.0,Linear Regression,12.075210053624982
+Greece,2024,12.0,Linear Regression,18.87932531422113
+Greece,2025,14.0,Linear Regression,17.87669915333056
+Hungary,2023,11.0,Linear Regression,13.060646430426596
+Hungary,2024,12.0,Linear Regression,16.407054346090156
+Hungary,2025,14.0,Linear Regression,18.00073897734569
+Iceland,2023,71.0,Linear Regression,93.60075242772513
+Iceland,2024,43.0,Linear Regression,96.41276822915188
+Iceland,2025,62.0,Linear Regression,60.74763981239311
+India,2023,2.1,Linear Regression,3.467731884949754
+India,2024,2.1,Linear Regression,4.601140438478551
+India,2025,4.0,Linear Regression,4.8229883226747985
+Indonesia,2023,2.2,Linear Regression,2.7565029889316834
+Indonesia,2024,6.8,Linear Regression,3.9868450100187527
+Indonesia,2025,15.0,Linear Regression,10.104748047142762
+Ireland,2023,27.0,Linear Regression,30.26187212088202
+Ireland,2024,25.0,Linear Regression,36.88445175719725
+Ireland,2025,34.0,Linear Regression,34.586864344247566
+Israel,2023,17.0,Linear Regression,16.83884800698057
+Israel,2024,19.0,Linear Regression,23.452123586118827
+Israel,2025,21.0,Linear Regression,26.271612149961765
+Italy,2023,9.2,Linear Regression,13.106732664315611
+Italy,2024,7.5,Linear Regression,14.250513336714151
+Italy,2025,13.0,Linear Regression,12.341014930117735
+Japan,2023,3.5,Linear Regression,5.12838739008017
+Japan,2024,2.8,Linear Regression,6.240048074277748
+Japan,2025,3.0,Linear Regression,5.623747567240942
+Jordan,2023,9.4,Linear Regression,9.660548091162106
+Jordan,2024,21.0,Linear Regression,12.696451447537601
+Jordan,2025,12.0,Linear Regression,27.848756602094394
+Korea,2023,8.9,Linear Regression,14.077639292033721
+Korea,2024,7.4,Linear Regression,13.41226346982649
+Korea,2025,11.0,Linear Regression,11.717005053665053
+Lao PDR,2023,8.5,Linear Regression,7.217478725882592
+Lao PDR,2024,25.0,Linear Regression,14.214177926827073
+Lao PDR,2025,36.0,Linear Regression,35.62336475732665
+Latvia,2023,11.0,Linear Regression,12.202729617238335
+Latvia,2024,12.0,Linear Regression,16.205059221510457
+Latvia,2025,19.0,Linear Regression,17.81780386500005
+Lithuania,2023,11.0,Linear Regression,11.775381227885553
+Lithuania,2024,12.0,Linear Regression,15.99465775837395
+Lithuania,2025,18.0,Linear Regression,17.571628345133337
+Luxembourg,2023,32.0,Linear Regression,37.873705633992216
+Luxembourg,2024,36.0,Linear Regression,48.33142561074289
+Luxembourg,2025,35.0,Linear Regression,53.68200579715911
+Malaysia,2023,1.5,Linear Regression,1.7335162646171685
+Malaysia,2024,3.1,Linear Regression,3.2400690082087946
+Malaysia,2025,7.0,Linear Regression,5.542707039780669
+Mexico,2023,1.5,Linear Regression,2.840460414127141
+Mexico,2024,2.2,Linear Regression,3.7364356067716624
+Mexico,2025,7.0,Linear Regression,4.826995353981466
+Nepal,2023,64.0,Linear Regression,35.44087290255853
+Nepal,2024,74.0,Linear Regression,80.61407497313877
+Nepal,2025,68.0,Linear Regression,93.70636322029372
+Netherlands,2023,44.0,Linear Regression,47.57270585982962
+Netherlands,2024,48.0,Linear Regression,59.36237513414166
+Netherlands,2025,58.0,Linear Regression,64.75897210750138
+New Zealand,2023,27.0,Linear Regression,32.38219248692665
+New Zealand,2024,11.0,Linear Regression,36.399753523451785
+New Zealand,2025,12.0,Linear Regression,16.07548160050981
+Norway,2023,90.0,Linear Regression,116.92994753804491
+Norway,2024,92.0,Linear Regression,118.39797364315818
+Norway,2025,97.0,Linear Regression,121.19869405426664
+Philippines,2023,0.16,Linear Regression,1.1164807067176377
+Philippines,2024,1.3,Linear Regression,1.3563571623306656
+Philippines,2025,10.0,Linear Regression,3.045925362446682
+Poland,2023,6.4,Linear Regression,9.820541928798061
+Poland,2024,6.7,Linear Regression,10.780136910853745
+Poland,2025,14.0,Linear Regression,11.481863726240281
+Portugal,2023,32.0,Linear Regression,30.934062299151172
+Portugal,2024,33.0,Linear Regression,43.99102688729895
+Portugal,2025,38.0,Linear Regression,45.52223924699902
+Romania,2023,11.0,Linear Regression,13.558694965405625
+Romania,2024,6.5,Linear Regression,16.413574062838002
+Romania,2025,5.6,Linear Regression,10.94510225101797
+Russia,2023,0.5,Linear Regression,1.7016255541968877
+Russia,2024,2.5,Linear Regression,2.44875044957172
+Russia,2025,2.0,Linear Regression,5.346664662629843
+Seychelles,2023,5.0,Linear Regression,2.811184949353339
+Singapore,2023,17.0,Linear Regression,21.800755016196398
+Singapore,2024,29.0,Linear Regression,28.43395114364912
+Singapore,2025,40.0,Linear Regression,44.04040945974951
+Slovakia,2023,6.1,Linear Regression,6.455922273691463
+Slovakia,2024,4.8,Linear Regression,9.798578534345197
+Slovakia,2025,9.1,Linear Regression,8.421394123077402
+Slovenia,2023,11.0,Linear Regression,9.61982051146691
+Slovenia,2024,8.1,Linear Regression,16.02425388933549
+Slovenia,2025,15.0,Linear Regression,12.578193819949112
+South Africa,2023,0.3,Linear Regression,1.2456960832677606
+South Africa,2024,0.54,Linear Regression,1.619489480201363
+South Africa,2025,0.88,Linear Regression,2.146556291593307
+Spain,2023,12.0,Linear Regression,13.437569347095657
+Spain,2024,11.0,Linear Regression,17.639848162043236
+Spain,2025,20.0,Linear Regression,16.604431369680213
+Sweden,2023,60.0,Linear Regression,73.05284882077486
+Sweden,2024,58.0,Linear Regression,80.99194667532974
+Sweden,2025,61.0,Linear Regression,78.70575518900864
+Switzerland,2023,30.0,Linear Regression,35.851867724302565
+Switzerland,2024,28.0,Linear Regression,41.18462009476661
+Switzerland,2025,34.0,Linear Regression,38.85192827654313
+Thailand,2023,11.0,Linear Regression,4.7365917479847415
+Thailand,2024,13.0,Linear Regression,16.14174020418606
+Thailand,2025,23.0,Linear Regression,18.991400926222266
+Turkiye,2023,7.2,Linear Regression,3.067835025171389
+Turkiye,2024,11.0,Linear Regression,10.96679858117309
+Turkiye,2025,22.0,Linear Regression,16.15486310162046
+USA,2023,9.7,Linear Regression,11.615073436204023
+USA,2024,10.0,Linear Regression,14.401063274499155
+USA,2025,10.0,Linear Regression,15.02160539538405
+United Arab Emirates,2023,6.2,Linear Regression,8.391977923698196
+United Arab Emirates,2024,6.5,Linear Regression,8.976063773358725
+United Arab Emirates,2025,9.0,Linear Regression,9.105922724702491
+United Kingdom,2023,23.0,Linear Regression,30.62417622987683
+United Kingdom,2024,27.0,Linear Regression,32.13784472323749
+United Kingdom,2025,35.0,Linear Regression,37.53480520322603
+Uruguay,2023,6.2,Linear Regression,5.007841414196019
+Uruguay,2024,13.0,Linear Regression,9.365543029384337
+Uruguay,2025,28.0,Linear Regression,18.34120632937589
+Uzbekistan,2024,5.0,Linear Regression,1.1573307393322632
+Uzbekistan,2025,6.0,Linear Regression,5.02257864513505
+Viet Nam,2023,10.0,Linear Regression,-1.8510372357673173
+Viet Nam,2024,19.0,Linear Regression,7.903641046358677
+Viet Nam,2025,40.0,Linear Regression,19.702042824067078
+Australia,2021,2.7,Ridge Regression,2.4081131054635354
+Australia,2022,5.1,Ridge Regression,4.850671436045684
+Austria,2021,20.0,Ridge Regression,13.936640734401726
+Austria,2022,22.0,Ridge Regression,27.576294927432443
+Belgium,2021,18.0,Ridge Regression,16.04218122568901
+Belgium,2022,26.0,Ridge Regression,25.20005119970466
+Brazil,2021,0.92,Ridge Regression,1.1578173277835175
+Brazil,2022,1.2,Ridge Regression,2.416440376589644
+Bulgaria,2022,4.0,Ridge Regression,4.07446633683246
+Cambodia,2022,0.45,Ridge Regression,0.45271130017465033
+Canada,2021,6.4,Ridge Regression,6.68934842511573
+Canada,2022,9.5,Ridge Regression,9.744412078419986
+Chile,2021,0.29,Ridge Regression,1.350474074035175
+Chile,2022,0.6,Ridge Regression,1.6370017031194248
+China,2021,16.0,Ridge Regression,8.741274390061694
+China,2022,29.0,Ridge Regression,22.142522656959144
+Colombia,2021,1.4,Ridge Regression,1.9592224752924308
+Colombia,2022,2.2,Ridge Regression,3.0057751389488527
+Costa Rica,2021,3.6,Ridge Regression,4.2200086911419135
+Costa Rica,2022,7.6,Ridge Regression,5.87131303006507
+Croatia,2021,3.8,Ridge Regression,3.9664667504175535
+Croatia,2022,5.0,Ridge Regression,6.622313407267938
+Cyprus,2021,1.7,Ridge Regression,3.419064709442383
+Cyprus,2022,5.4,Ridge Regression,4.008157713818691
+Czech Republic,2021,3.1,Ridge Regression,4.411197974543683
+Czech Republic,2022,3.9,Ridge Regression,5.391163491085856
+Denmark,2021,35.0,Ridge Regression,22.939793578342055
+Denmark,2022,38.0,Ridge Regression,47.471693309839914
+Estonia,2021,3.2,Ridge Regression,3.4105328597625286
+Estonia,2022,5.4,Ridge Regression,5.411692069791222
+Finland,2021,31.0,Ridge Regression,25.543215451612554
+Finland,2022,38.0,Ridge Regression,42.37161197074942
+France,2021,17.0,Ridge Regression,16.020563276030618
+France,2022,20.0,Ridge Regression,23.872359264951243
+Germany,2021,26.0,Ridge Regression,20.213688001671812
+Germany,2022,31.0,Ridge Regression,35.769584378141325
+Greece,2021,6.9,Ridge Regression,4.672662786012158
+Greece,2022,7.9,Ridge Regression,10.26121825810557
+Hungary,2021,7.0,Ridge Regression,7.36959971331238
+Hungary,2022,8.6,Ridge Regression,10.499050156245545
+Iceland,2021,70.0,Ridge Regression,71.15939883946596
+Iceland,2022,69.0,Ridge Regression,94.46708464144639
+India,2021,0.41,Ridge Regression,1.2919385661709182
+India,2022,1.4,Ridge Regression,1.8733630727520023
+Indonesia,2021,0.12,Ridge Regression,0.5751996849903298
+Indonesia,2022,1.4,Ridge Regression,0.8594736464770694
+Ireland,2021,16.0,Ridge Regression,11.322479623693653
+Ireland,2022,22.0,Ridge Regression,22.548484773608834
+Israel,2021,6.9,Ridge Regression,4.7219702035036715
+Israel,2022,12.0,Ridge Regression,10.458857330082205
+Italy,2021,9.1,Ridge Regression,6.901811783400223
+Italy,2022,8.5,Ridge Regression,13.362112697820992
+Japan,2021,1.2,Ridge Regression,2.0373574928431344
+Japan,2022,2.8,Ridge Regression,2.701411828287995
+Jordan,2021,7.6,Ridge Regression,3.3043910128006706
+Jordan,2022,7.2,Ridge Regression,10.187226996321026
+Korea,2021,6.3,Ridge Regression,4.4783169882276495
+Korea,2022,9.6,Ridge Regression,9.506040900197634
+Latvia,2021,3.9,Ridge Regression,4.506875418458098
+Latvia,2022,8.1,Ridge Regression,6.371843058574365
+Lithuania,2021,5.0,Ridge Regression,2.5503658822684265
+Lithuania,2022,7.9,Ridge Regression,7.771603092806985
+Luxembourg,2021,20.0,Ridge Regression,18.78840934265059
+Luxembourg,2022,24.0,Ridge Regression,30.470901211356427
+Malaysia,2021,0.28,Ridge Regression,1.0200431924811906
+Malaysia,2022,0.49,Ridge Regression,1.4410417072709123
+Mexico,2021,0.78,Ridge Regression,1.6652074054160368
+Mexico,2022,0.96,Ridge Regression,2.292785211931817
+Nepal,2022,29.0,Ridge Regression,12.747457946854391
+Netherlands,2021,29.0,Ridge Regression,34.21636711488975
+Netherlands,2022,35.0,Ridge Regression,39.53185488332379
+New Zealand,2021,9.4,Ridge Regression,9.863417810713928
+New Zealand,2022,24.0,Ridge Regression,13.64279289309054
+Norway,2021,86.0,Ridge Regression,98.5074188250671
+Norway,2022,89.0,Ridge Regression,112.89049045316823
+Philippines,2021,0.17,Ridge Regression,0.7007353189036936
+Philippines,2022,0.15,Ridge Regression,0.8722980235213
+Poland,2021,3.6,Ridge Regression,3.836403134023181
+Poland,2022,5.9,Ridge Regression,6.222689101600551
+Portugal,2021,20.0,Ridge Regression,18.70697284849974
+Portugal,2022,22.0,Ridge Regression,27.873950612315106
+Romania,2021,5.2,Ridge Regression,5.221711348860948
+Romania,2022,9.0,Ridge Regression,8.134729920510438
+Russia,2021,0.13,Ridge Regression,1.0206744616617554
+Russia,2022,0.13,Ridge Regression,1.387331844602961
+Seychelles,2021,4.2,Ridge Regression,5.082069466196412
+Seychelles,2022,1.7,Ridge Regression,6.486364130757417
+Singapore,2021,7.0,Ridge Regression,5.285699504339355
+Singapore,2022,12.0,Ridge Regression,11.445449377796471
+Slovakia,2021,3.0,Ridge Regression,4.101059900017859
+Slovakia,2022,3.7,Ridge Regression,5.17769925709999
+Slovenia,2021,3.8,Ridge Regression,5.209252557584465
+Slovenia,2022,6.2,Ridge Regression,6.290212161437192
+South Africa,2021,0.088,Ridge Regression,0.9498817863601527
+South Africa,2022,0.17,Ridge Regression,1.1120865301043192
+Spain,2021,7.3,Ridge Regression,7.2603452435073095
+Spain,2022,8.9,Ridge Regression,11.039153525487237
+Sweden,2021,43.0,Ridge Regression,44.32914177675223
+Sweden,2022,54.0,Ridge Regression,58.56722892499949
+Switzerland,2021,23.0,Ridge Regression,20.03451801485197
+Switzerland,2022,26.0,Ridge Regression,31.773120166490372
+Thailand,2021,1.2,Ridge Regression,2.5906024913212153
+Thailand,2022,2.3,Ridge Regression,2.907407931565177
+Turkiye,2021,0.63,Ridge Regression,1.1541012499554726
+Turkiye,2022,1.3,Ridge Regression,1.9409956031774476
+USA,2021,4.7,Ridge Regression,4.199592996161757
+USA,2022,7.7,Ridge Regression,7.523741733478723
+United Arab Emirates,2021,2.5,Ridge Regression,1.5722763997935347
+United Arab Emirates,2022,5.8,Ridge Regression,4.487761899583236
+United Kingdom,2021,18.0,Ridge Regression,16.022930286219285
+United Kingdom,2022,22.0,Ridge Regression,25.184049765495956
+Uruguay,2021,1.7,Ridge Regression,1.0948873030321762
+Uruguay,2022,3.0,Ridge Regression,3.153292857416478
+Viet Nam,2022,2.6,Ridge Regression,0.6692368888838984
+Australia,2023,11.0,Ridge Regression,8.123941880782397
+Australia,2024,12.0,Ridge Regression,15.879072043452435
+Australia,2025,15.0,Ridge Regression,17.36437431816183
+Austria,2023,27.0,Ridge Regression,30.38214822872189
+Austria,2024,24.0,Ridge Regression,37.00507781398229
+Austria,2025,31.0,Ridge Regression,33.40419807109705
+Belgium,2023,41.0,Ridge Regression,35.69884246259454
+Belgium,2024,43.0,Ridge Regression,55.131620955864506
+Belgium,2025,44.0,Ridge Regression,57.933785871324396
+Brazil,2023,3.0,Ridge Regression,3.037524457416504
+Brazil,2024,6.4,Ridge Regression,5.540327324461539
+Brazil,2025,9.0,Ridge Regression,10.11819416457545
+Bulgaria,2023,5.8,Ridge Regression,6.650551393977008
+Bulgaria,2024,5.0,Ridge Regression,9.215348155041873
+Bulgaria,2025,6.0,Ridge Regression,8.471079537280499
+Cambodia,2023,0.67,Ridge Regression,1.1779068350840805
+Cambodia,2024,2.9,Ridge Regression,1.7031635977075053
+Cambodia,2025,5.0,Ridge Regression,4.809759001292454
+Canada,2023,13.0,Ridge Regression,13.898857973733348
+Canada,2024,17.0,Ridge Regression,18.583952418982875
+Canada,2025,11.0,Ridge Regression,23.915839508095388
+Chile,2023,0.75,Ridge Regression,2.292023032066567
+Chile,2024,2.1,Ridge Regression,2.6702669915300263
+Chile,2025,4.0,Ridge Regression,4.643058394470666
+China,2023,38.0,Ridge Regression,38.99890104153747
+China,2024,48.0,Ridge Regression,50.74545454551629
+China,2025,53.0,Ridge Regression,63.782162448622465
+Colombia,2023,3.6,Ridge Regression,4.257589567986816
+Colombia,2024,7.6,Ridge Regression,6.321190330493251
+Colombia,2025,10.0,Ridge Regression,11.687414778513181
+Costa Rica,2023,10.0,Ridge Regression,11.310523110400169
+Costa Rica,2024,15.0,Ridge Regression,14.638774117028111
+Costa Rica,2025,17.0,Ridge Regression,21.27741173500732
+Croatia,2023,4.6,Ridge Regression,8.462364602935088
+Croatia,2024,4.9,Ridge Regression,8.195073334280856
+Croatia,2025,5.4,Ridge Regression,8.846258797622506
+Cyprus,2023,8.8,Ridge Regression,9.002946269694041
+Cyprus,2024,12.0,Ridge Regression,13.589537122650375
+Cyprus,2025,15.0,Ridge Regression,17.9326335995533
+Czech Republic,2023,5.4,Ridge Regression,6.680304788691622
+Czech Republic,2024,6.8,Ridge Regression,8.803504903288555
+Czech Republic,2025,10.0,Ridge Regression,10.865068099766143
+Denmark,2023,46.0,Ridge Regression,51.51766211611239
+Denmark,2024,56.0,Ridge Regression,61.992008015282984
+Denmark,2025,71.0,Ridge Regression,75.04982192532408
+Estonia,2023,8.8,Ridge Regression,8.466678281827619
+Estonia,2024,10.0,Ridge Regression,13.044343006671435
+Estonia,2025,17.0,Ridge Regression,14.833034572173817
+Finland,2023,54.0,Ridge Regression,51.56691024517228
+Finland,2024,50.0,Ridge Regression,72.27072343702649
+Finland,2025,57.0,Ridge Regression,67.37611186724378
+France,2023,25.0,Ridge Regression,27.96472398441871
+France,2024,24.0,Ridge Regression,34.58859623000773
+France,2025,26.0,Ridge Regression,33.54126368507772
+Germany,2023,24.0,Ridge Regression,42.42154071347119
+Germany,2024,20.0,Ridge Regression,33.66592922472204
+Germany,2025,30.0,Ridge Regression,28.783044931641555
+Greece,2023,13.0,Ridge Regression,11.804986779367582
+Greece,2024,12.0,Ridge Regression,18.569712035806397
+Greece,2025,14.0,Ridge Regression,17.538875616780484
+Hungary,2023,11.0,Ridge Regression,12.853501051778501
+Hungary,2024,12.0,Ridge Regression,16.15591703228241
+Hungary,2025,14.0,Ridge Regression,17.696737974763877
+Iceland,2023,71.0,Ridge Regression,93.42657184735076
+Iceland,2024,43.0,Ridge Regression,96.21363660676467
+Iceland,2025,62.0,Ridge Regression,60.61234682275243
+India,2023,2.1,Ridge Regression,3.3782296778341596
+India,2024,2.1,Ridge Regression,4.509930504540181
+India,2025,4.0,Ridge Regression,4.733040853172175
+Indonesia,2023,2.2,Ridge Regression,2.716285483278188
+Indonesia,2024,6.8,Ridge Regression,3.9467949061543024
+Indonesia,2025,15.0,Ridge Regression,10.055650670630584
+Ireland,2023,27.0,Ridge Regression,30.444216737314697
+Ireland,2024,25.0,Ridge Regression,37.08107440152013
+Ireland,2025,34.0,Ridge Regression,34.803408349784604
+Israel,2023,17.0,Ridge Regression,17.162932717504873
+Israel,2024,19.0,Ridge Regression,23.790878902681023
+Israel,2025,21.0,Ridge Regression,26.612805579585242
+Italy,2023,9.2,Ridge Regression,12.84762381052177
+Italy,2024,7.5,Ridge Regression,13.960917761274795
+Italy,2025,13.0,Ridge Regression,12.021361936397652
+Japan,2023,3.5,Ridge Regression,4.94674494302653
+Japan,2024,2.8,Ridge Regression,6.021222638509855
+Japan,2025,3.0,Ridge Regression,5.359265892224994
+Jordan,2023,9.4,Ridge Regression,9.891726829985398
+Jordan,2024,21.0,Ridge Regression,12.929115998562008
+Jordan,2025,12.0,Ridge Regression,28.021897249013776
+Korea,2023,8.9,Ridge Regression,13.948035165231515
+Korea,2024,7.4,Ridge Regression,13.260115076897396
+Korea,2025,11.0,Ridge Regression,11.53831948869924
+Lao PDR,2023,8.5,Ridge Regression,4.650759774765482
+Lao PDR,2024,25.0,Ridge Regression,11.656433909040247
+Lao PDR,2025,36.0,Ridge Regression,33.04785072451699
+Latvia,2023,11.0,Ridge Regression,12.018183131987355
+Latvia,2024,12.0,Ridge Regression,15.95560092464226
+Latvia,2025,19.0,Ridge Regression,17.49878753217712
+Lithuania,2023,11.0,Ridge Regression,11.751014545244491
+Lithuania,2024,12.0,Ridge Regression,15.954419683638323
+Lithuania,2025,18.0,Ridge Regression,17.49583314808563
+Luxembourg,2023,32.0,Ridge Regression,35.83669385513794
+Luxembourg,2024,36.0,Ridge Regression,46.30533178832759
+Luxembourg,2025,35.0,Ridge Regression,51.667162985040235
+Malaysia,2023,1.5,Ridge Regression,1.892035878159162
+Malaysia,2024,3.1,Ridge Regression,3.4092481211561028
+Malaysia,2025,7.0,Ridge Regression,5.714838612036467
+Mexico,2023,1.5,Ridge Regression,2.8307449091559973
+Mexico,2024,2.2,Ridge Regression,3.728805859282433
+Mexico,2025,7.0,Ridge Regression,4.821638475526669
+Nepal,2023,64.0,Ridge Regression,37.41916247253248
+Nepal,2024,74.0,Ridge Regression,82.49552791725611
+Nepal,2025,68.0,Ridge Regression,95.5369683919564
+Netherlands,2023,44.0,Ridge Regression,47.45940033341116
+Netherlands,2024,48.0,Ridge Regression,59.22468998026367
+Netherlands,2025,58.0,Ridge Regression,64.5990664501062
+New Zealand,2023,27.0,Ridge Regression,32.55075238337669
+New Zealand,2024,11.0,Ridge Regression,36.59556725464699
+New Zealand,2025,12.0,Ridge Regression,16.296520795340903
+Norway,2023,90.0,Ridge Regression,116.81269549426808
+Norway,2024,92.0,Ridge Regression,118.28705729450715
+Norway,2025,97.0,Ridge Regression,121.07804221217064
+Philippines,2023,0.16,Ridge Regression,1.0853884802128004
+Philippines,2024,1.3,Ridge Regression,1.3240158126045927
+Philippines,2025,10.0,Ridge Regression,3.009929051676047
+Poland,2023,6.4,Ridge Regression,9.458727666982007
+Poland,2024,6.7,Ridge Regression,10.369720880890132
+Poland,2025,14.0,Ridge Regression,11.023714215294584
+Portugal,2023,32.0,Ridge Regression,30.70055074697239
+Portugal,2024,33.0,Ridge Regression,43.74645424191738
+Portugal,2025,38.0,Ridge Regression,45.27756269163501
+Romania,2023,11.0,Ridge Regression,13.294666326537854
+Romania,2024,6.5,Ridge Regression,16.111011144285726
+Romania,2025,5.6,Ridge Regression,10.6098878821269
+Russia,2023,0.5,Ridge Regression,1.5259780605344955
+Russia,2024,2.5,Ridge Regression,2.237946010242575
+Russia,2025,2.0,Ridge Regression,5.089708463748176
+Seychelles,2023,5.0,Ridge Regression,3.529827244656741
+Singapore,2023,17.0,Ridge Regression,18.019461396373188
+Singapore,2024,29.0,Ridge Regression,24.67768154805156
+Singapore,2025,40.0,Ridge Regression,40.27551222430987
+Slovakia,2023,6.1,Ridge Regression,6.3550994957706015
+Slovakia,2024,4.8,Ridge Regression,9.660895269181749
+Slovakia,2025,9.1,Ridge Regression,8.247745231630764
+Slovenia,2023,11.0,Ridge Regression,9.644119689451701
+Slovenia,2024,8.1,Ridge Regression,16.021795587380055
+Slovenia,2025,15.0,Ridge Regression,12.554086082225062
+South Africa,2023,0.3,Ridge Regression,1.3724134819248457
+South Africa,2024,0.54,Ridge Regression,1.7597661002744653
+South Africa,2025,0.88,Ridge Regression,2.2956482784312744
+Spain,2023,12.0,Ridge Regression,13.344440731931467
+Spain,2024,11.0,Ridge Regression,17.54596506387432
+Spain,2025,20.0,Ridge Regression,16.514238311634003
+Sweden,2023,60.0,Ridge Regression,72.86271912494409
+Sweden,2024,58.0,Ridge Regression,80.77322889895791
+Sweden,2025,61.0,Ridge Regression,78.4655820948855
+Switzerland,2023,30.0,Ridge Regression,35.85330632886044
+Switzerland,2024,28.0,Ridge Regression,41.195244759389595
+Switzerland,2025,34.0,Ridge Regression,38.86788939245553
+Thailand,2023,11.0,Ridge Regression,4.540863349948952
+Thailand,2024,13.0,Ridge Regression,15.901913603053124
+Thailand,2025,23.0,Ridge Regression,18.713212133925893
+Turkiye,2023,7.2,Ridge Regression,3.1137329589999374
+Turkiye,2024,11.0,Ridge Regression,10.969712356733474
+Turkiye,2025,22.0,Ridge Regression,16.126398989844127
+USA,2023,9.7,Ridge Regression,11.599312369663577
+USA,2024,10.0,Ridge Regression,14.385399478799084
+USA,2025,10.0,Ridge Regression,14.9942220954708
+United Arab Emirates,2023,6.2,Ridge Regression,8.904338031695552
+United Arab Emirates,2024,6.5,Ridge Regression,9.619591119545928
+United Arab Emirates,2025,9.0,Ridge Regression,9.925252859131326
+United Kingdom,2023,23.0,Ridge Regression,30.542080127447868
+United Kingdom,2024,27.0,Ridge Regression,32.060086716032885
+United Kingdom,2025,35.0,Ridge Regression,37.42825677231159
+Uruguay,2023,6.2,Ridge Regression,5.078868137181029
+Uruguay,2024,13.0,Ridge Regression,9.401063665987769
+Uruguay,2025,28.0,Ridge Regression,18.334628776490895
+Uzbekistan,2024,5.0,Ridge Regression,3.7620650408448126
+Uzbekistan,2025,6.0,Ridge Regression,7.645566081301174
+Viet Nam,2023,10.0,Ridge Regression,4.169802083926256
+Viet Nam,2024,19.0,Ridge Regression,13.899988133748446
+Viet Nam,2025,40.0,Ridge Regression,25.671492308879714
