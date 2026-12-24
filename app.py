@@ -1158,6 +1158,7 @@ elif page == "Energy & Infrastructure":
         show_source("IEA Global EV Data Explorer.")
 
 
+
 # =========================================================
 # 10. COUNTRY INTELLIGENCE
 # =========================================================
@@ -1221,6 +1222,10 @@ elif page == "Country Intelligence":
 
     st.divider()
 
+    # -----------------------------------------------------
+    # HISTORICAL EV ADOPTION
+    # -----------------------------------------------------
+
     st.subheader("Historical EV Adoption")
 
     fig_country = px.line(
@@ -1247,6 +1252,10 @@ elif page == "Country Intelligence":
 
     st.divider()
 
+    # -----------------------------------------------------
+    # ECONOMIC DEVELOPMENT
+    # -----------------------------------------------------
+
     st.subheader("Economic Development")
 
     col1, col2 = st.columns(2)
@@ -1265,7 +1274,10 @@ elif page == "Country Intelligence":
             },
         )
 
-        fig_gdp.update_layout(template="plotly_white")
+        fig_gdp.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
 
         st.plotly_chart(
             fig_gdp,
@@ -1286,7 +1298,10 @@ elif page == "Country Intelligence":
             },
         )
 
-        fig_population.update_layout(template="plotly_white")
+        fig_population.update_layout(
+            template="plotly_white",
+            hovermode="x unified",
+        )
 
         st.plotly_chart(
             fig_population,
@@ -1294,6 +1309,10 @@ elif page == "Country Intelligence":
         )
 
     st.divider()
+
+    # -----------------------------------------------------
+    # ENERGY AND INFRASTRUCTURE INDICATORS
+    # -----------------------------------------------------
 
     st.subheader("Available Energy and Infrastructure Indicators")
 
@@ -1311,13 +1330,34 @@ elif page == "Country Intelligence":
 
         if country_energy.empty:
 
-            st.warning(
-                "No separate country-level energy or infrastructure "
-                "records were found for this country in the available "
-                "IEA energy dataset."
-            )
+            if selected_country == "Germany":
+
+                st.info(
+                    """
+                    Germany is included within the IEA Europe aggregate.
+
+                    The available dataset does not provide separate
+                    Germany-level values for these energy indicators.
+
+                    Select **Europe** on the Energy & Infrastructure
+                    page to explore the regional data.
+                    """
+                )
+
+            else:
+
+                st.warning(
+                    "No separate country-level energy or infrastructure "
+                    "records were found for this country in the available "
+                    "IEA energy dataset."
+                )
 
         else:
+
+            st.caption(
+                "Energy indicators are available for selected IEA regions "
+                "and aggregates, rather than every individual country."
+            )
 
             available_indicators = sorted(
                 country_energy["indicator"].unique()
@@ -1334,20 +1374,48 @@ elif page == "Country Intelligence":
                 == selected_country_indicator
             ].copy()
 
+            # Set the correct chart units
+            unit_labels = {
+                "EV charging points": "Number of charging points",
+                "Electricity demand": "Electricity demand (GWh)",
+                "Battery deployment": "Battery deployment (GWh)",
+                "Oil displacement Mlge":
+                    "Million litres of gasoline equivalent (Mlge)",
+            }
+
+            y_axis_label = unit_labels.get(
+                selected_country_indicator,
+                "Value",
+            )
+
+            # Select the appropriate breakdown
+            if selected_country_indicator == "EV charging points":
+
+                color_column = "powertrain"
+
+            else:
+
+                color_column = "mode"
+
+            # Create chart
             fig_country_energy = px.line(
                 country_indicator_data,
                 x="year",
                 y="value",
-                color=(
-                    "powertrain"
-                    if selected_country_indicator == "EV charging points"
-                    else "mode"
-                ),
+                color=color_column,
                 markers=True,
-                title=f"{selected_country_indicator} — {selected_country}",
+                title=(
+                    f"{selected_country_indicator} — "
+                    f"{selected_country}"
+                ),
                 labels={
                     "year": "Year",
-                    "value": "Value",
+                    "value": y_axis_label,
+                    color_column: (
+                        "Charging Category"
+                        if color_column == "powertrain"
+                        else "Vehicle Mode"
+                    ),
                 },
             )
 
@@ -1369,6 +1437,10 @@ elif page == "Country Intelligence":
 
     st.divider()
 
+    # -----------------------------------------------------
+    # COUNTRY HISTORICAL DATA
+    # -----------------------------------------------------
+
     st.subheader("Country Historical Data")
 
     st.dataframe(
@@ -1378,6 +1450,15 @@ elif page == "Country Intelligence":
     )
 
     show_source("IEA Global EV Data Explorer and World Bank.")
+
+
+# =========================================================
+# 11. FOOTER
+# =========================================================
+
+st.sidebar.divider()
+st.sidebar.caption("EV Transition Intelligence")
+st.sidebar.caption("Data analysis and forecasting dashboard")
 
 
 # =========================================================
